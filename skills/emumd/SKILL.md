@@ -179,6 +179,11 @@ options with `-O key=value`, and raw Hatari options after `--`.
   Never run `mdfw run` without `--headless`/`--frames` in automation: it opens
   a window and runs until closed.
 - The TOS is EmuTOS 1.4 (UK) unless `--tos` or `mdfw.ini` names another.
+- To boot a hard disk image, pass `--harddrive ""` (so no GEMDOS drive
+  takes C:) and `-- --acsi 0=disk.img`. EmuTOS boots from it only on what
+  looks like a cold start: `--headless` leaves fast boot off when a disk is
+  attached, but Hatari's extended VDI mode also counts, so pass
+  `-- --vdi off` if `mdfw.ini` turns it on (`mdfw` warns).
 - `--no-user-config` ignores the user's Hatari settings (which may add a
   GEMDOS drive, other memory).
 - No GEMDOS drive (the default) lets the firmware's cartridge boot code run.

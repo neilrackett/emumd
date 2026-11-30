@@ -796,6 +796,19 @@ def cmd_run(args):
 
     hatari_args = shlex.split(proj.get("run", "hatari_args")) if proj else []
     hatari_args += args.hatari_args
+    # A hard disk image to boot from. Hatari's fast boot and its extended
+    # VDI mode both mark the ST's memory as already tested, so EmuTOS
+    # takes the start for a warm reset and boots from A: again: the disk's
+    # AUTO folder (a FreeMiNT, say) never runs. Hatari takes an option's
+    # last value, so -- --vdi off wins over mdfw.ini.
+    disk = any(a in ("--acsi", "--scsi", "--ide-master", "--ide-slave")
+               for a in hatari_args)
+    if disk:
+        vdi = [hatari_args[i + 1] for i, a in enumerate(hatari_args[:-1])
+               if a == "--vdi"]
+        if vdi and vdi[-1].lower() in ("y", "yes", "on", "true", "1"):
+            print("mdfw: with --vdi on, EmuTOS boots from A:, not the hard "
+                  "disk image; add -- --vdi off", file=sys.stderr)
     frames = args.frames or (500 if args.headless else 0)
     tmp = None
     if args.headless:
@@ -803,7 +816,9 @@ def cmd_run(args):
         env["SDL_AUDIODRIVER"] = "dummy"
         if not args.record:  # a recording keeps it, though nothing plays
             cmd += ["--sound", "off"]
-        cmd += ["--fast-boot", "on", "--fast-forward", "on"]
+        if not disk:
+            cmd += ["--fast-boot", "on"]
+        cmd += ["--fast-forward", "on"]
     if frames:
         cmd += ["--run-vbls", str(frames)]
     if (args.screenshot and not args.record) or args.no_user_config:

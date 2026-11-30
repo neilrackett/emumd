@@ -130,7 +130,7 @@ For scripts, CI and agents, `mdfw run` can run unattended:
 
 | Option | |
 | --- | --- |
-| `--headless` | No window or sound, fast-forward; stops after 500 frames unless `--frames` says otherwise |
+| `--headless` | No window or sound, fast-forward and fast boot; stops after 500 frames unless `--frames` says otherwise. With a hard disk image (`-- --acsi 0=disk.img`, or SCSI or IDE) it leaves fast boot off: EmuTOS would take the start for a warm reset and boot from A:, so the disk's AUTO folder would never run. Hatari's extended VDI mode does the same, so `mdfw` warns when it is on, and `-- --vdi off` turns it off |
 | `--frames N` | Quit after N frames (50 a second on a PAL ST) |
 | `--screenshot out.png` | Save the last frame (taken from Hatari's own recording; nothing else to install) |
 | `--record out.avi` | Record video and sound: every frame, without the status bar, at 50 Hz (71 with `-- --monitor mono`; `-- --avi-fps 60` for a 60 Hz TOS). A run that ends by itself finishes the file; one stopped by `--timeout` cannot |
