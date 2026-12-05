@@ -34,8 +34,11 @@ running and testing in Hatari) is in [docs/GUIDE.md](docs/GUIDE.md), and
 ## Changing Hatari
 
 EmuMD's Hatari is the `emumd` branch of
-[neilrackett/hatari](https://github.com/neilrackett/hatari). It is
-Hatari 2.6.1 with one commit per change. To change it:
+[neilrackett/hatari](https://github.com/neilrackett/hatari): Hatari's
+`main` branch with one commit per change on top (its own AGENTS.md says
+how it is moved to a newer Hatari). Until December 2026 it was Hatari
+2.6.1; that history is merged into the branch, so the commits older
+EmuMDs pin are still there. To change it:
 
 1. Commit on the fork's `emumd` branch, one commit per change. Keep fixes
    that aren't specific to the Multi-device free of EmuMD, so that they

@@ -5,8 +5,8 @@
 #
 #   build-hatari.sh [hatari source folder]
 #
-# EmuMD's fork of Hatari (Hatari 2.6.1 with Multi-device support, on
-# its emumd branch) is fetched at the commit below into a per-user cache
+# EmuMD's fork of Hatari (Hatari's main branch with Multi-device support,
+# on its emumd branch) is fetched at the commit below into a per-user cache
 # ($EMUMD_CACHE, else ~/.cache/emumd/hatari-fork), shared by every
 # project and kept out of EmuMD itself (often a submodule). It is checked
 # out again whenever that commit changes; later runs just rebuild.
@@ -22,7 +22,7 @@ CACHE=${EMUMD_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/emumd}
 SRC=${1:-$CACHE/hatari-fork}
 HATARI_GIT=${HATARI_GIT:-https://github.com/neilrackett/hatari.git}
 # The fork's emumd branch, as this version of EmuMD was made for.
-HATARI_COMMIT=${HATARI_COMMIT:-d1a926cf83b15d58d69e0fcc768679a4df6dc020}
+HATARI_COMMIT=${HATARI_COMMIT:-b5310b9f465366178fd3725e67490492aba25f2c}
 EMUTOS_VERSION=${EMUTOS_VERSION:-1.4}
 EMUTOS="$CACHE/emutos-256k-$EMUTOS_VERSION"
 

@@ -36,7 +36,7 @@ for Hatari (the [README](../README.md#getting-started) has the commands
 for macOS, Linux and WSL).
 
 ```sh
-make hatari      # Hatari 2.6.1 + Multi-device support, and EmuTOS 1.4,
+make hatari      # Hatari + Multi-device support, and EmuTOS 1.4,
                  # in ~/.cache/emumd
 make             # the example firmware -> examples/hello/build/hello.mdfw
 make test        # the runtime's self-test, and Bluetooth's
@@ -628,9 +628,10 @@ EmuMD's own check, with the small platform in `tests/bluepad32_test.c`.
 
 ## Hatari
 
-EmuMD runs in its own fork of Hatari: Hatari 2.6.1, with Multi-device
-support and the other changes below as a commit each, on the `emumd`
-branch of [neilrackett/hatari](https://github.com/neilrackett/hatari).
+EmuMD runs in its own fork of Hatari: Hatari's `main` branch (newer than
+its 2.6.1 release), with Multi-device support and the other changes below
+as a commit each, on the `emumd` branch of
+[neilrackett/hatari](https://github.com/neilrackett/hatari).
 `hatari/build-hatari.sh` (or `make hatari`, or `mdfw hatari`) fetches the
 commit it names into `~/.cache/emumd/hatari-fork` and builds it. It also downloads
 the 256k EmuTOS 1.4 images, in every language, into
@@ -646,13 +647,14 @@ also kept in a `[MultiDevice]` section of `hatari.cfg`:
 
 A `.mdfw` given as Hatari's last argument is loaded as the firmware.
 
-The fork also adds `leftdown`, `leftup` and `mousemove <dx> <dy>` to the
-events Hatari's `--cmd-fifo` takes (`hatari-event <event>`), so scripts
-and coding agents can use the ST's mouse as well as its keyboard.
+Hatari's `--cmd-fifo` takes `leftdown`, `leftup` and
+`mousemove <dx> <dy>` events (`hatari-event <event>`), so scripts and
+coding agents can use the ST's mouse as well as its keyboard.
 `mousemove` is relative and in ST pixels: move far up and left first to
 pin the pointer to the corner, and later moves land at known positions.
-And `--run-vbls` (`mdfw run --frames`) quits as closing the window does,
-so a recording it ends is a finished file.
+In the fork, `--run-vbls` (`mdfw run --frames`) quits as closing the
+window does, so a recording it ends is a finished file, and
+`--avirecord` given alone starts recording, as it did in 2.6.1.
 
 With a 68000 CPU, a 68881 or 68882 FPU (`--fpu 68882` after `--machine`)
 is the memory-mapped one of an SFP-004 card or a Mega STE's FPU socket, at
@@ -673,8 +675,7 @@ with no menu bar. Either way, its shortcuts work: Cmd+A starts and stops
 recording video (an AVI with sound), Cmd+Y records sound only, and Cmd+O
 or F12 (fn+F12 on most Mac keyboards) opens the options. On Linux, right
 Alt (AltGr) takes the place of Cmd. In the options, Recording takes
-screenshots and records video and sound, as in Hatari builds newer than
-2.6.1.
+screenshots and records video and sound.
 
 Hatari's own GEMDOS drive emulation needs its own cartridge program at
 $FA0000. When a GEMDOS drive (or an extended VDI mode) is on, Hatari keeps

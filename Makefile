@@ -7,7 +7,7 @@
 #   make test-bluetooth  Bluetooth's alone (scripted controllers)
 #   make test-reboot     fresh RAM at a reboot, in a .mdfw as Hatari loads it
 #   make test-wifi Wi-Fi's, with examples/wifi (needs libslirp)
-#   make hatari    Hatari 2.6.1 with Multi-device support, and EmuTOS 1.4
+#   make hatari    Hatari with Multi-device support, and EmuTOS 1.4
 #                  (~/.cache/emumd)
 #   make clean
 
