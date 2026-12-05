@@ -31,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 RUNTIME = os.path.join(ROOT, "runtime")
@@ -53,7 +54,13 @@ def pinned_hatari_commit():
         return re.search(r"HATARI_COMMIT=\$\{HATARI_COMMIT:-([0-9a-f]+)\}", f.read()).group(1)
 
 
-HATARI_SRC = os.path.join(CACHE, "hatari-forks", pinned_hatari_commit()[:12])
+HATARI_FORKS = os.path.join(CACHE, "hatari-forks")
+HATARI_SRC = os.path.join(HATARI_FORKS, pinned_hatari_commit()[:12])
+# Where older EmuMDs build theirs: mdfw hatari --prune leaves them alone.
+OLDER_HATARIS = {"hatari-fork": "older EmuMDs' shared Hatari",
+                 "hatari": "older EmuMDs' patched Hatari"}
+# Touched whenever mdfw run starts the Hatari in a folder, for --prune.
+LAST_RUN = ".emumd-last-run"
 # build-hatari.sh builds an app bundle on a Mac with Xcode, else a program.
 DEFAULT_HATARIS = [
     os.path.join(HATARI_SRC, "build", "src", "Hatari.app", "Contents", "MacOS", "Hatari"),
@@ -721,12 +728,27 @@ def hatari_inputs_hash():
     return h.hexdigest()
 
 
-def warn_if_stale(hatari):
-    """Say so if this Hatari was built from another version of EmuMD."""
+def hatari_src(hatari):
+    """The folder build-hatari.sh built this Hatari in (build/src/hatari)."""
     if os.path.basename(os.path.dirname(hatari)) == "MacOS":  # in an app bundle
         hatari = os.path.dirname(os.path.dirname(os.path.dirname(hatari)))
-    stamp = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(hatari))),
-                         ".emumd-stamp")
+    return os.path.dirname(os.path.dirname(os.path.dirname(hatari)))
+
+
+def note_run(hatari):
+    """Mark a Hatari in the cache as used now, so --prune keeps it."""
+    src = hatari_src(hatari)
+    if os.path.dirname(os.path.realpath(src)) == os.path.realpath(HATARI_FORKS):
+        try:
+            with open(os.path.join(src, LAST_RUN), "w"):
+                pass
+        except OSError:
+            pass
+
+
+def warn_if_stale(hatari):
+    """Say so if this Hatari was built from another version of EmuMD."""
+    stamp = os.path.join(hatari_src(hatari), ".emumd-stamp")
     if not os.path.exists(stamp):
         return
     with open(stamp) as f:
@@ -779,6 +801,7 @@ def cmd_run(args):
 
     hatari = hatari_path(args, proj)
     warn_if_stale(hatari)
+    note_run(hatari)
     cmd = [hatari]
     env = dict(os.environ)
     tos = setting(args.tos, "tos")
@@ -977,7 +1000,89 @@ def cmd_skill(args):
               "  have the skill. Add EmuMD as a submodule, or use --copy.")
 
 
+def folder_size(path):
+    total = 0
+    for top, dirs, files in os.walk(path):
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(top, name)).st_blocks * 512
+            except OSError:
+                pass
+    return total
+
+
+def last_used(src):
+    """When mdfw last built or ran the Hatari in src (seconds since epoch)."""
+    times = [os.path.getmtime(src)]
+    for name in (LAST_RUN, ".emumd-stamp"):
+        if os.path.exists(os.path.join(src, name)):
+            times.append(os.path.getmtime(os.path.join(src, name)))
+    return max(times)
+
+
+def cached_hataris():
+    """(folder, note) for each Hatari in the cache, this EmuMD's first."""
+    found = []
+    if os.path.isdir(HATARI_FORKS):
+        for name in sorted(os.listdir(HATARI_FORKS)):
+            src = os.path.join(HATARI_FORKS, name)
+            if os.path.isdir(src):
+                found.append((src, "this EmuMD's" if src == HATARI_SRC else ""))
+    found.sort(key=lambda f: f[1] == "")
+    for name, note in OLDER_HATARIS.items():
+        if os.path.isdir(os.path.join(CACHE, name)):
+            found.append((os.path.join(CACHE, name), note))
+    return found
+
+
+def hatari_commit_of(src):
+    if not os.path.isdir(os.path.join(src, ".git")):  # not fetched yet
+        return "?"
+    r = subprocess.run(["git", "-C", src, "rev-parse", "--short=12", "HEAD"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else "?"
+
+
+def cmd_hatari_list():
+    home = os.path.expanduser("~")
+    now = time.time()
+    rows = []
+    for src, note in cached_hataris():
+        days = int((now - last_used(src)) // 86400)
+        used = "today" if days == 0 else "1 day ago" if days == 1 else "%d days ago" % days
+        shown = "~" + src[len(home):] if src.startswith(home + os.sep) else src
+        rows.append((shown, hatari_commit_of(src), "%d MB" % (folder_size(src) // 2**20),
+                     "used " + used, note))
+    if not rows:
+        print("no Hatari built in %s" % CACHE)
+        return
+    widths = [max(len(r[i]) for r in rows) for i in range(4)]
+    for r in rows:
+        print(("  ".join(c.ljust(w) for c, w in zip(r, widths)) +
+               ("  (%s)" % r[4] if r[4] else "")).rstrip())
+
+
+def cmd_hatari_prune(days):
+    """Delete hatari-forks folders not built or run for days, but this EmuMD's."""
+    cutoff = time.time() - days * 86400
+    freed = 0
+    for src, note in cached_hataris():
+        if note or os.path.dirname(src) != HATARI_FORKS or last_used(src) >= cutoff:
+            continue
+        size, commit = folder_size(src), hatari_commit_of(src)
+        shutil.rmtree(src)
+        freed += size
+        print("removed %s (%s, %d MB)" % (src, commit, size // 2**20))
+    print("freed %d MB; kept this EmuMD's Hatari, those used in the last %d days, "
+          "and older EmuMDs' (delete those by hand once no project uses one)"
+          % (freed // 2**20, days))
+
+
 def cmd_hatari(args):
+    if args.list:
+        return cmd_hatari_list()
+    if args.prune is not None:
+        return cmd_hatari_prune(args.prune)
     script = os.path.join(ROOT, "hatari", "build-hatari.sh")
     cmd = [script] + ([os.path.abspath(args.src)] if args.src else [])
     r = subprocess.run(cmd)
@@ -1052,6 +1157,11 @@ def main():
 
     p = sub.add_parser("hatari", help="build the Hatari that loads .mdfw files")
     p.add_argument("--src", help="Hatari source folder (default: %s)" % HATARI_SRC)
+    p.add_argument("--list", action="store_true",
+                   help="list the Hataris built in %s, with their size and last use" % CACHE)
+    p.add_argument("--prune", type=int, nargs="?", const=30, metavar="DAYS",
+                   help="delete those no mdfw has built or run for DAYS days (default 30), "
+                        "except this EmuMD's")
     p.set_defaults(func=cmd_hatari)
 
     argv = sys.argv[1:]

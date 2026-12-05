@@ -120,6 +120,8 @@ grep -q "my firmware is ready" boot.log
 | `mdfw info FILE.mdfw` | Shows a `.mdfw`'s name, version and interface |
 | `mdfw cart IMAGE -o cart.h` | Turns a raw cartridge image into a C array of ST words for `mdfw_rom4_load()` |
 | `mdfw hatari` | Builds EmuMD's Hatari (same as `make hatari`) |
+| `mdfw hatari --list` | Lists the Hataris built in `~/.cache/emumd`, with their size and when they were last used |
+| `mdfw hatari --prune [DAYS]` | Deletes those no `mdfw` has built or run for 30 days (or DAYS), except this EmuMD's |
 | `mdfw skill install [--user]` | Gives coding agents the EmuMD skill (see [Coding agents](#coding-agents)) |
 
 `mdfw run` uses `$EMUMD_HATARI`, or `hatari` in `mdfw.ini`'s `[run]`
@@ -636,9 +638,13 @@ its 2.6.1 release), with Multi-device support and the other changes below
 as a commit each, on the `emumd` branch of
 [neilrackett/hatari](https://github.com/neilrackett/hatari).
 `hatari/build-hatari.sh` (or `make hatari`, or `mdfw hatari`) fetches the
-commit it names into `~/.cache/emumd/hatari-forks/<commit>` and builds it
-(about 170 MB; delete the folder of a commit no project pins any more, as
-`build-hatari.sh` names it in `HATARI_COMMIT`). It also downloads
+commit it names into `~/.cache/emumd/hatari-forks/<commit>` and builds it,
+about 120 MB each. `mdfw hatari --list` shows them all, and
+`mdfw hatari --prune` deletes those that no `mdfw` has built or run for 30
+days; a project that needs one again rebuilds it with `mdfw hatari`. It
+leaves this EmuMD's own, and older EmuMDs' `hatari-fork` and `hatari`
+folders, which only those EmuMDs use: delete them by hand once no project
+does. It also downloads
 the 256k EmuTOS 1.4 images, in every language, into
 `~/.cache/emumd/emutos-256k-1.4`. New options,
 also kept in a `[MultiDevice]` section of `hatari.cfg`:
