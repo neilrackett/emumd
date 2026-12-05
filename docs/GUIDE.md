@@ -82,9 +82,12 @@ clone (or CI, with `git submodule update --init`) builds the same `.mdfw`,
 and the agent skill matches it. EmuMD never writes inside its own
 folder when building your firmware: objects and the `.mdfw` go to your
 `build/`, and EmuMD's Hatari is built once per user in
-`~/.cache/emumd` (or `$EMUMD_CACHE`) and shared by every project.
-If a project updates its submodule to an EmuMD version that needs another
-Hatari, `mdfw run` says so; `mdfw hatari` rebuilds it.
+`~/.cache/emumd` (or `$EMUMD_CACHE`), and shared by every project on that
+EmuMD version. Each version of Hatari that EmuMD pins is built in a folder
+of its own, so projects on different versions of EmuMD each keep theirs,
+and you can run them side by side. If a project updates its submodule to
+an EmuMD that pins another Hatari, `mdfw run` says so; `mdfw hatari`
+builds it, once.
 
 When you update it, delete any stand-in of your own that EmuMD now
 provides: the link fails with a duplicate symbol until you do. So far:
@@ -633,7 +636,9 @@ its 2.6.1 release), with Multi-device support and the other changes below
 as a commit each, on the `emumd` branch of
 [neilrackett/hatari](https://github.com/neilrackett/hatari).
 `hatari/build-hatari.sh` (or `make hatari`, or `mdfw hatari`) fetches the
-commit it names into `~/.cache/emumd/hatari-fork` and builds it. It also downloads
+commit it names into `~/.cache/emumd/hatari-forks/<commit>` and builds it
+(about 170 MB; delete the folder of a commit no project pins any more, as
+`build-hatari.sh` names it in `HATARI_COMMIT`). It also downloads
 the 256k EmuTOS 1.4 images, in every language, into
 `~/.cache/emumd/emutos-256k-1.4`. New options,
 also kept in a `[MultiDevice]` section of `hatari.cfg`:

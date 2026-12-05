@@ -23,8 +23,11 @@ running and testing in Hatari) is in [docs/GUIDE.md](docs/GUIDE.md), and
   computer does not have, add the stand-in to the runtime (or
   `runtime/template`). Don't ask each firmware for glue.
 - **Older pins keep working.** Projects pin EmuMD as a submodule and can stay
-  on an old version for months. For example, the fork's Hatari builds in
-  `~/.cache/emumd/hatari-fork`, so older EmuMDs keep their patched Hatari in
+  on an old version for months, and users work on several at once. For
+  example, each commit of the fork's Hatari builds in a folder of its own,
+  `~/.cache/emumd/hatari-forks/<commit>`, so projects on different EmuMDs
+  don't rebuild each other's, and older EmuMDs keep the one they share,
+  `~/.cache/emumd/hatari-fork`, and their patched Hatari in
   `~/.cache/emumd/hatari`; and where `build-hatari.sh` builds Hatari.app, it
   leaves a launcher at `build/src/hatari`, the only place EmuMDs from before
   the bundle look.
@@ -47,8 +50,10 @@ EmuMDs pin are still there. To change it:
 3. Set `HATARI_COMMIT` in `hatari/build-hatari.sh` to the new commit, then
    push EmuMD. Never push EmuMD naming a commit the fork doesn't have yet.
 
-The new script changes the stamp's hash, so `mdfw run` tells users to run
-`mdfw hatari`.
+A new commit is a new folder, so `mdfw run` asks for `mdfw hatari` until
+it is built, and projects still on the old EmuMD keep theirs. Within one
+commit, a change to the script changes the stamp's hash, and `mdfw run`
+warns until `mdfw hatari` rebuilds it.
 
 ## The plugin interface
 

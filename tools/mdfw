@@ -25,6 +25,7 @@ import glob
 import hashlib
 import os
 import platform
+import re
 import shlex
 import shutil
 import subprocess
@@ -38,10 +39,21 @@ SKILL = os.path.join(ROOT, "skills", "emumd")
 REPO_URL = "https://github.com/neilrackett/emumd.git"
 
 # EmuMD's Hatari is built once per user, not inside each project (where
-# EmuMD is typically a submodule); build-hatari.sh uses the same place.
+# EmuMD is typically a submodule), in a folder for the fork's commit that
+# build-hatari.sh names, so projects that pin different EmuMDs each keep
+# their own; build-hatari.sh uses the same place.
 CACHE = os.environ.get("EMUMD_CACHE") or os.path.join(
     os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "emumd")
-HATARI_SRC = os.path.join(CACHE, "hatari-fork")
+
+
+def pinned_hatari_commit():
+    if os.environ.get("HATARI_COMMIT"):
+        return os.environ["HATARI_COMMIT"]
+    with open(os.path.join(ROOT, "hatari", "build-hatari.sh")) as f:
+        return re.search(r"HATARI_COMMIT=\$\{HATARI_COMMIT:-([0-9a-f]+)\}", f.read()).group(1)
+
+
+HATARI_SRC = os.path.join(CACHE, "hatari-forks", pinned_hatari_commit()[:12])
 # build-hatari.sh builds an app bundle on a Mac with Xcode, else a program.
 DEFAULT_HATARIS = [
     os.path.join(HATARI_SRC, "build", "src", "Hatari.app", "Contents", "MacOS", "Hatari"),
@@ -698,7 +710,7 @@ def hatari_path(args, proj=None):
             p = proj.path(p) if (proj and not os.path.isabs(p)) else p
             if os.path.exists(p):
                 return p
-    fail("no Hatari that loads .mdfw files; build one with: mdfw hatari")
+    fail("this EmuMD's Hatari is not built (%s); build it with: mdfw hatari" % HATARI_SRC)
 
 
 def hatari_inputs_hash():

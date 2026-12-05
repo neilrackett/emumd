@@ -7,10 +7,11 @@
 #
 # EmuMD's fork of Hatari (Hatari's main branch with Multi-device support,
 # on its emumd branch) is fetched at the commit below into a per-user cache
-# ($EMUMD_CACHE, else ~/.cache/emumd/hatari-fork), shared by every
-# project and kept out of EmuMD itself (often a submodule). It is checked
-# out again whenever that commit changes; later runs just rebuild.
-# (~/.cache/emumd/hatari is older EmuMDs' patched Hatari, left to them.)
+# ($EMUMD_CACHE, else ~/.cache/emumd), kept out of EmuMD itself (often a
+# submodule). Each commit gets a folder of its own, hatari-forks/<commit>,
+# so projects that pin different EmuMDs keep their own Hatari and never
+# rebuild each other's; later runs just rebuild. (Older EmuMDs share
+# hatari-fork, and older still the patched hatari: both left to them.)
 # EmuTOS 1.4 (256k, every language) is downloaded alongside, into the
 # cache's emutos-256k-1.4 folder. Prints the path of the hatari binary
 # last.
@@ -19,10 +20,11 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(dirname "$HERE")
 CACHE=${EMUMD_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/emumd}
-SRC=${1:-$CACHE/hatari-fork}
 HATARI_GIT=${HATARI_GIT:-https://github.com/neilrackett/hatari.git}
 # The fork's emumd branch, as this version of EmuMD was made for.
 HATARI_COMMIT=${HATARI_COMMIT:-b5310b9f465366178fd3725e67490492aba25f2c}
+# Where mdfw looks for it too (HATARI_SRC in tools/mdfw).
+SRC=${1:-$CACHE/hatari-forks/${HATARI_COMMIT:0:12}}
 EMUTOS_VERSION=${EMUTOS_VERSION:-1.4}
 EMUTOS="$CACHE/emutos-256k-$EMUTOS_VERSION"
 
