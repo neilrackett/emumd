@@ -186,10 +186,12 @@ options with `-O key=value`, and raw Hatari options after `--`.
   `-- --vdi off` if `mdfw.ini` turns it on (`mdfw` warns).
 - `--no-user-config` ignores the user's Hatari settings (which may add a
   GEMDOS drive, other memory).
-- No GEMDOS drive (the default) lets the firmware's cartridge boot code run.
-  With `--harddrive DIR` Hatari keeps the first 1 KB of the cartridge, so the
-  boot code does not run, but ST programs on that drive can talk to the
-  firmware. Autostart one with `-- --auto 'C:\PROG.TOS'`.
+- The firmware's cartridge boot code runs with or without a GEMDOS drive.
+  `--harddrive DIR` gives the ST a drive C: (TOS 1.04 or later) whose AUTO
+  folder runs after the firmware's boot; it beats a floppy for big programs.
+  Autostart one with `-- --auto 'C:\PROG.TOS'`. Hatari loads a program from
+  it in no emulated time, so code that watches for one program ending before
+  the next starts may not see it happen.
 - Big ST programs need more RAM: `-- --memsize 4`.
 - `--record out.avi` records video and sound, every frame at 50 Hz
   (`-- --avi-fps 60` for a 60 Hz TOS). Let the run end by itself

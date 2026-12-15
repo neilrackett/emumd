@@ -529,8 +529,8 @@ cflags = -O2
 ; tos = /path/to/tos.img
 ;                      ; (default: EmuTOS 1.4, UK)
 ; machine = megaste
-; harddrive =          ; a GEMDOS drive C: (off by default, so the
-;                      ; firmware's cartridge boots)
+; harddrive =          ; a GEMDOS drive C: (off by default; the
+;                      ; firmware's cartridge boots either way)
 ; options =            ; --md-option key=value, one per line
 ; hatari_args =
 """
@@ -817,7 +817,7 @@ def cmd_run(args):
         os.makedirs(as_path(hd), exist_ok=True)  # as sd: Hatari needs it there
         cmd += ["--harddrive", as_path(hd)]
     else:
-        cmd += ["--harddrive", "none"]  # so the firmware's cartridge boots
+        cmd += ["--harddrive", "none"]  # not one from the user's settings
     sd = setting(args.sd, "sd")
     if sd:
         os.makedirs(as_path(sd), exist_ok=True)

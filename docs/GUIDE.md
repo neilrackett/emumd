@@ -126,8 +126,8 @@ grep -q "my firmware is ready" boot.log
 
 `mdfw run` uses `$EMUMD_HATARI`, or `hatari` in `mdfw.ini`'s `[run]`
 section, or the Hatari that `mdfw hatari` built. It turns Hatari's GEMDOS
-drive off unless you ask for one (`--harddrive DIR`), so your firmware's
-cartridge boots; see [Hatari](#hatari) for why. Its TOS is `--tos`, or
+drive off unless you ask for one (`--harddrive DIR`); your firmware's
+cartridge boots either way (see [Hatari](#hatari)). Its TOS is `--tos`, or
 `tos` in `[run]`, or else the EmuTOS 1.4 (UK) that `mdfw hatari`
 downloaded, whatever your own Hatari settings say.
 
@@ -688,14 +688,16 @@ or F12 (fn+F12 on most Mac keyboards) opens the options. On Linux, right
 Alt (AltGr) takes the place of Cmd. In the options, Recording takes
 screenshots and records video and sound.
 
-Hatari's own GEMDOS drive emulation needs its own cartridge program at
-$FA0000. When a GEMDOS drive (or an extended VDI mode) is on, Hatari keeps
-the first 1 KB of the cartridge and your firmware gets the rest, so its
-boot code does not run; ST programs that talk to the firmware work as
-normal. With no GEMDOS drive, the firmware gets the whole cartridge and
-boots as it would on a real ST. Most Multi-device apps boot from the
-cartridge and need no drive; `mdfw run` leaves the drive off for that
-reason.
+Hatari's own GEMDOS drive emulation (and its extended VDI modes) needs a
+small cartridge program of its own. Beside your firmware it goes in ROM
+space that TOS leaves free, and TOS reaches it through your firmware's
+cartridge header, after your firmware's own CA_INIT. So your firmware keeps
+its whole cartridge and boots as it would on a real ST, and the drive is
+there by the time the AUTO folder runs: drop ST programs into the folder
+instead of building a floppy. Hatari wants TOS 1.04 or later for a GEMDOS
+drive. Only a TOS that fills all of $E00000-$EFFFFF (a 1 MB EmuTOS) puts
+the program back in the first 1 KB of the cartridge, where your firmware's
+boot code cannot run, as it always was in earlier EmuMDs.
 
 A cold reset powers the Multi-device off and on (it is powered from the
 cartridge port); a warm reset leaves it running.

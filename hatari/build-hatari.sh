@@ -22,7 +22,7 @@ ROOT=$(dirname "$HERE")
 CACHE=${EMUMD_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/emumd}
 HATARI_GIT=${HATARI_GIT:-https://github.com/neilrackett/hatari.git}
 # The fork's emumd branch, as this version of EmuMD was made for.
-HATARI_COMMIT=${HATARI_COMMIT:-b5310b9f465366178fd3725e67490492aba25f2c}
+HATARI_COMMIT=${HATARI_COMMIT:-85baa30701decfabf3cbace86fca859be439cbf0}
 # Where mdfw looks for it too (HATARI_SRC in tools/mdfw).
 SRC=${1:-$CACHE/hatari-forks/${HATARI_COMMIT:0:12}}
 EMUTOS_VERSION=${EMUTOS_VERSION:-1.4}
